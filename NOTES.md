@@ -1,5 +1,8 @@
 # Notes
 
+- Сайт (GitHub Pages): https://yuliia-diachenko.github.io/TVmaze/
+- Репозиторій: https://github.com/Yuliia-Diachenko/TVmaze
+
 ## Feature 1
 
 ### Prompt
