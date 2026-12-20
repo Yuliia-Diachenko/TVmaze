@@ -41,6 +41,21 @@ describe('App', () => {
     expect(searchbox()).toHaveFocus()
   })
 
+  it('switches the theme and keeps it after a reload', async () => {
+    stubApi(routes)
+    const { unmount } = render(<App />)
+    expect(document.documentElement).toHaveAttribute('data-theme', 'light')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Switch to dark theme' }))
+    expect(document.documentElement).toHaveAttribute('data-theme', 'dark')
+
+    unmount()
+    delete document.documentElement.dataset.theme
+    render(<App />)
+    expect(document.documentElement).toHaveAttribute('data-theme', 'dark')
+    expect(screen.getByRole('button', { name: 'Switch to light theme' })).toBeInTheDocument()
+  })
+
   it('replaces the catalog with results for a name, and restores it when cleared', async () => {
     const fetchMock = stubApi(routes)
     render(<App />)
@@ -49,7 +64,8 @@ describe('App', () => {
     await card('Girls')
     expect(cardNames()).toEqual(['Girls'])
     expect(screen.getByText('This Emmy winning series')).toBeInTheDocument()
-    expect(screen.getByText('2012 · ★ 6.5')).toBeInTheDocument()
+    expect(screen.getByText('2012')).toBeInTheDocument()
+    expect(screen.getByText('★ 6.5')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Load more' })).not.toBeInTheDocument()
     expect(fetchMock).toHaveBeenCalledTimes(2) // the catalog and one search
 

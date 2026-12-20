@@ -10,10 +10,7 @@ const TYPE_LABELS: Record<CriterionType, string> = {
   country: 'Country',
 }
 
-const SELECT_CLASS =
-  'rounded-lg border border-gray-300 bg-white px-3 py-2 focus:border-blue-500 focus:outline-none'
-const BUTTON_CLASS =
-  'rounded-md border border-gray-300 px-3 py-1 text-sm hover:bg-gray-100'
+const SELECT_CLASS = 'h-11 rounded-lg border border-edge bg-page px-3'
 
 interface CriteriaBarProps {
   criteria: Criterion[]
@@ -54,9 +51,13 @@ export function CriteriaBar({
   }
 
   return (
-    <div ref={rootRef} role="search" className="flex flex-col gap-2">
+    <div
+      ref={rootRef}
+      role="search"
+      className="mx-auto flex max-w-2xl flex-col gap-3 rounded-2xl border border-line bg-surface p-4 shadow-sm"
+    >
       {criteria.map((criterion, index) => (
-        <div key={criterion.id} className="flex flex-wrap items-center gap-2">
+        <div key={criterion.id} className="flex items-center gap-2">
           <select
             aria-label={`Criterion ${index + 1} type`}
             value={criterion.type}
@@ -69,7 +70,7 @@ export function CriteriaBar({
               </option>
             ))}
           </select>
-          <div className="min-w-48 flex-1">
+          <div className="min-w-0 flex-1">
             {isApiCriterion(criterion) ? (
               <SearchBar
                 label={criterion.type === 'actor' ? 'Search by actor' : 'Search TV shows'}
@@ -95,24 +96,30 @@ export function CriteriaBar({
               type="button"
               aria-label={`Remove criterion ${index + 1}`}
               onClick={() => onChange(criteria.filter(({ id }) => id !== criterion.id))}
-              className={BUTTON_CLASS}
+              title="Remove"
+              className="size-10 shrink-0 rounded-full text-2xl leading-none text-muted hover:bg-page hover:text-ink"
             >
-              Remove
+              ×
             </button>
           )}
         </div>
       ))}
       {!criteria.every(isApiCriterion) && (
-        <p className="text-sm text-gray-500">
+        <p className="text-center text-sm text-muted">
           Options come from the {catalogSize} catalog shows loaded so far.
         </p>
       )}
-      <div className="flex items-center gap-3">
-        <button type="button" onClick={add} className={BUTTON_CLASS}>
+      <div className="flex flex-col items-center gap-2">
+        <button
+          type="button"
+          onClick={add}
+          className="rounded-full border border-edge px-4 py-2 text-sm font-medium text-accent hover:bg-page"
+        >
+          <span aria-hidden="true">+ </span>
           Add criterion
         </button>
         {criteria.length > 1 && (
-          <p className="text-sm text-gray-500">Shows that match any criterion are listed.</p>
+          <p className="text-center text-sm text-muted">Shows that match any criterion are listed.</p>
         )}
       </div>
     </div>

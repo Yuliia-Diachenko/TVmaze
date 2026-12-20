@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import { CriteriaBar } from './components/CriteriaBar'
 import { ShowList } from './components/ShowList'
+import { ShowListSkeleton } from './components/ShowListSkeleton'
+import { ThemeToggle } from './components/ThemeToggle'
 import { useCatalog } from './hooks/useCatalog'
 import { useDebouncedValue } from './hooks/useDebouncedValue'
 import type { SearchQuery } from './hooks/useShowSearch'
@@ -17,7 +19,7 @@ import {
 const SEARCH_DEBOUNCE_MS = 400
 const INITIAL_CRITERIA: Criterion[] = [{ id: 0, type: 'name', value: '' }]
 const BUTTON_CLASS =
-  'rounded-md border border-gray-300 px-3 py-1 text-sm hover:bg-gray-100 disabled:opacity-50'
+  'rounded-full bg-accent px-5 py-2 text-sm font-medium text-on-accent hover:opacity-90 disabled:opacity-60'
 
 function App() {
   const [criteria, setCriteria] = useState(INITIAL_CRITERIA)
@@ -70,7 +72,13 @@ function App() {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">
-      <h1 className="mb-4 text-3xl font-bold">TV Show Search</h1>
+      <header className="relative mb-6 text-center">
+        <h1 className="text-3xl font-bold sm:text-4xl">TV Show Search</h1>
+        <p className="mt-2 text-muted">Find a show by name, actor, genre or country.</p>
+        <div className="absolute top-0 right-0">
+          <ThemeToggle />
+        </div>
+      </header>
       <CriteriaBar
         criteria={criteria}
         genres={genres}
@@ -80,7 +88,7 @@ function App() {
       />
 
       <section className="mt-6">
-        <div role="status" className="mb-4 flex flex-wrap gap-x-2 text-gray-500">
+        <div role="status" className="mb-4 flex flex-wrap justify-center gap-x-2 text-center text-muted">
           {!hasError && isLoading && <p>Loading…</p>}
           {isReady && <p>{shows.length === 0 ? 'No shows found.' : `Shows: ${shows.length}.`}</p>}
           {isReady && catalogCriteria.length > 0 && (
@@ -88,8 +96,8 @@ function App() {
           )}
         </div>
         {hasError && (
-          <div className="flex items-center gap-3">
-            <p role="alert" className="text-red-600">
+          <div className="flex flex-col items-center gap-3 text-center">
+            <p role="alert" className="text-danger">
               Something went wrong: {searchFailed ? search.message : catalog.message}
             </p>
             <button type="button" onClick={retry} className={BUTTON_CLASS}>
@@ -97,11 +105,12 @@ function App() {
             </button>
           </div>
         )}
+        {!hasError && isLoading && <ShowListSkeleton />}
         {isReady && shows.length > 0 && showList}
         {isReady && needsCatalog && catalog.hasMore && (
-          <div className="mt-6 flex items-center justify-center gap-3">
+          <div className="mt-8 flex flex-col items-center gap-3 text-center">
             {catalog.status === 'error' && (
-              <p role="alert" className="text-red-600">
+              <p role="alert" className="text-danger">
                 Something went wrong: {catalog.message}
               </p>
             )}
@@ -117,7 +126,7 @@ function App() {
         )}
       </section>
 
-      <footer className="mt-10 text-xs text-gray-400">
+      <footer className="mt-10 text-center text-sm text-muted">
         Data from{' '}
         <a href="https://www.tvmaze.com/api" className="underline">
           TVmaze API
