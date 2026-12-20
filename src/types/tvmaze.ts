@@ -14,12 +14,25 @@ export interface Channel {
   country: Country | null
 }
 
+export interface Schedule {
+  /** Empty when the time is not known. */
+  time: string
+  days: string[]
+}
+
 export interface Show {
   id: number
   name: string
   url: string
   image: ShowImage | null
+  type: string | null
+  language: string | null
+  status: string | null
   premiered: string | null
+  ended: string | null
+  runtime: number | null
+  averageRuntime: number | null
+  schedule: Schedule
   genres: string[]
   rating: { average: number | null }
   summary: string | null

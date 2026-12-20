@@ -4,13 +4,13 @@ import { stripHtml } from '../utils/stripHtml'
 
 interface ShowCardProps {
   show: Show
+  onSelect: (show: Show) => void
 }
 
-export function ShowCard({ show }: ShowCardProps) {
+export function ShowCard({ show, onSelect }: ShowCardProps) {
   const year = show.premiered?.slice(0, 4)
   const summary = stripHtml(show.summary)
   const imageUrl = toHttpsUrl(show.image?.medium)
-  const pageUrl = toHttpsUrl(show.url)
 
   return (
     <article className="relative flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-sm hover:shadow-lg motion-safe:transition motion-safe:hover:-translate-y-1">
@@ -33,13 +33,15 @@ export function ShowCard({ show }: ShowCardProps) {
       )}
       <div className="flex flex-1 flex-col gap-1 p-3">
         <h2 className="font-semibold">
-          {pageUrl ? (
-            <a href={pageUrl} target="_blank" rel="noreferrer" className="hover:text-accent hover:underline">
-              {show.name}
-            </a>
-          ) : (
-            show.name
-          )}
+          {/* The ::after layer covers the card, so a click anywhere on the card opens the details. */}
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={() => onSelect(show)}
+            className="text-left after:absolute after:inset-0 hover:text-accent hover:underline"
+          >
+            {show.name}
+          </button>
         </h2>
         {year && <p className="text-sm text-muted">{year}</p>}
         {show.genres.length > 0 && (

@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
@@ -22,7 +22,7 @@ const routes = {
 }
 
 const searchbox = () => screen.getByRole('searchbox', { name: 'Search TV shows' })
-const card = (name: string) => screen.findByRole('link', { name })
+const card = (name: string) => screen.findByRole('button', { name })
 const cardNames = () => screen.queryAllByRole('heading', { level: 2 }).map((h) => h.textContent)
 const setType = (row: number, label: string) =>
   userEvent.selectOptions(screen.getByLabelText(`Criterion ${row} type`), label)
@@ -39,6 +39,22 @@ describe('App', () => {
     await card('Lost')
     expect(cardNames()).toEqual(['Lost', 'Naruto', 'Friends'])
     expect(searchbox()).toHaveFocus()
+  })
+
+  it('opens the details of the clicked card without a request, and closes them', async () => {
+    const fetchMock = stubApi(routes)
+    render(<App />)
+    await userEvent.click(await card('Naruto'))
+
+    const dialog = screen.getByRole('dialog', { name: 'Naruto' })
+    expect(within(dialog).getByText('TV Tokyo')).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    await userEvent.click(await card('Friends'))
+    expect(screen.getByRole('dialog', { name: 'Friends' })).toBeInTheDocument()
   })
 
   it('switches the theme and keeps it after a reload', async () => {

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { CriteriaBar } from './components/CriteriaBar'
+import { ShowDetails } from './components/ShowDetails'
 import { ShowList } from './components/ShowList'
 import { ShowListSkeleton } from './components/ShowListSkeleton'
 import { ThemeToggle } from './components/ThemeToggle'
@@ -7,6 +8,7 @@ import { useCatalog } from './hooks/useCatalog'
 import { useDebouncedValue } from './hooks/useDebouncedValue'
 import type { SearchQuery } from './hooks/useShowSearch'
 import { useShowSearch } from './hooks/useShowSearch'
+import type { Show } from './types/tvmaze'
 import type { Criterion } from './utils/criteria'
 import {
   getCountryOptions,
@@ -25,6 +27,7 @@ function App() {
   const [criteria, setCriteria] = useState(INITIAL_CRITERIA)
   const debouncedCriteria = useDebouncedValue(criteria, SEARCH_DEBOUNCE_MS)
   const catalog = useCatalog()
+  const [selectedShow, setSelectedShow] = useState<Show | null>(null)
 
   const { apiCriteria, catalogCriteria } = useMemo(() => {
     const active = debouncedCriteria.filter(({ value }) => value.trim())
@@ -51,7 +54,7 @@ function App() {
   }, [isBrowsing, catalog.shows, catalogCriteria, foundShows])
 
   // The same element lets React skip the cards while the user types.
-  const showList = useMemo(() => <ShowList shows={shows} />, [shows])
+  const showList = useMemo(() => <ShowList shows={shows} onSelect={setSelectedShow} />, [shows])
 
   // An empty genre or country row takes its options from the catalog, but does not filter by it.
   const needsCatalog = usesCatalog || !debouncedCriteria.every(isApiCriterion)
@@ -132,6 +135,8 @@ function App() {
           TVmaze API
         </a>
       </footer>
+
+      {selectedShow && <ShowDetails show={selectedShow} onClose={() => setSelectedShow(null)} />}
     </main>
   )
 }
