@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/TVmaze/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TV Show Search</title>
+    <script>
+      // Set the theme before the first paint. Keep in step with src/utils/theme.ts.
+      ;(function () {
+        var theme = null
+        try {
+          theme = localStorage.getItem('theme')
+        } catch (e) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        }
+        document.documentElement.dataset.theme = theme
+      })()
+    </script>
+    <script type="module" crossorigin src="/TVmaze/assets/index-GBdFmhfq.js"></script>
+    <link rel="stylesheet" crossorigin href="/TVmaze/assets/index-Ba46bFj4.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
