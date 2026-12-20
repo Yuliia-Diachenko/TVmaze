@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { jsonResponse, makeShow } from '../test/fixtures'
-import { searchShows } from './tvmaze'
+import { jsonResponse, makeShow, stubApi } from '../test/fixtures'
+import { fetchShowsPage, searchShows, searchShowsByActor } from './tvmaze'
 
 describe('searchShows', () => {
   afterEach(() => {
@@ -25,5 +25,55 @@ describe('searchShows', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse([], 500)))
 
     await expect(searchShows('girls')).rejects.toThrow('TVmaze request failed: 500')
+  })
+})
+
+describe('searchShowsByActor', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('returns the shows of the best matching person', async () => {
+    const show = makeShow()
+    stubApi({
+      '/search/people?q=bryan%20cranston': () =>
+        jsonResponse([
+          { score: 1, person: { id: 14245, name: 'Bryan Cranston' } },
+          { score: 0.3, person: { id: 445306, name: 'Ryan Bronston' } },
+        ]),
+      '/people/14245/castcredits?embed=show': () => jsonResponse([{ _embedded: { show } }]),
+    })
+
+    expect(await searchShowsByActor('bryan cranston')).toEqual([show])
+  })
+
+  it('returns no shows when no person matches', async () => {
+    const fetchMock = stubApi({ '/search/people?q=zzzz': () => jsonResponse([]) })
+
+    expect(await searchShowsByActor('zzzz')).toEqual([])
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('fetchShowsPage', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('returns the shows of a page, and null after the last page', async () => {
+    const show = makeShow()
+    stubApi({
+      '/shows?page=0': () => jsonResponse([show]),
+      '/shows?page=1': () => jsonResponse({}, 404),
+    })
+
+    expect(await fetchShowsPage(0)).toEqual([show])
+    expect(await fetchShowsPage(1)).toBeNull()
+  })
+
+  it('throws on other HTTP errors', async () => {
+    stubApi({ '/shows?page=0': () => jsonResponse({}, 429) })
+
+    await expect(fetchShowsPage(0)).rejects.toThrow('TVmaze request failed: 429')
   })
 })

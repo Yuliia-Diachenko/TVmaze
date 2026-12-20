@@ -18,7 +18,7 @@ describe('useShowSearch', () => {
       .mockImplementationOnce(pending) // "girls" again, still in flight
     vi.stubGlobal('fetch', fetchMock)
 
-    const { result, rerender } = renderHook(({ q }) => useShowSearch(q), {
+    const { result, rerender } = renderHook(({ q }) => useShowSearch([{ type: 'name', value: q }]), {
       initialProps: { q: 'girls' },
     })
     await waitFor(() => expect(result.current.state.status).toBe('error'))
@@ -39,7 +39,7 @@ describe('useShowSearch', () => {
       .mockResolvedValueOnce(jsonResponse([{ score: 1, show }]))
     vi.stubGlobal('fetch', fetchMock)
 
-    const { result } = renderHook(() => useShowSearch('girls'))
+    const { result } = renderHook(() => useShowSearch([{ type: 'name', value: 'girls' }]))
     await waitFor(() => expect(result.current.state.status).toBe('error'))
 
     act(() => result.current.retry())
